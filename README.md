@@ -40,10 +40,6 @@ dotnet publish .\LanCast.csproj -c Release -r win-x64 --self-contained true `
   -o .\publish
 ```
 
-发布后，用户只需要 `publish\LanCast.exe` 和同目录的 `publish\licenses\`。`bin/`、`obj/` 和 `publish/` 已被 `.gitignore` 排除，无需提交。
-
-项目只使用相对路径和 .NET 路径 API，不依赖作者电脑上的目录。运行时 FFmpeg 从 `%LOCALAPPDATA%\LanCast\ffmpeg-n8.1.4-lgpl-20261205` 解压使用，该目录由程序按当前用户自动创建。
-
 ## 使用
 
 1. 启动 LanCast，确认电脑和电视连接同一局域网。
@@ -84,7 +80,6 @@ vendor/ffmpeg/                 内置 FFmpeg 压缩资源与第三方许可证
 - 构建发行包 SHA-256：`9d96424dd6d50e5a6992a09c9af0a74ada29c434478d6e5b5bac6980a839b2af`。
 - FFmpeg 未修改，通过标准输入/输出管道与 LanCast 通信，未链接进 LanCast 程序集。上游源码、对应构建配方和许可证文本见 [`vendor/ffmpeg/THIRD-PARTY-NOTICES.md`](vendor/ffmpeg/THIRD-PARTY-NOTICES.md)。
 - 其他组件：OpenCvSharp / OpenCV 4.14.0.20261127（Apache-2.0，仅用于原始像素缩放）、SharpDX.Direct3D11 4.2.0（MIT）、NAudio.Wasapi / NAudio.Core 2.2.1（MIT）。
-- 重新分发 LanCast 发布包时请保留 `licenses/`；FFmpeg、OpenH264 等第三方组件受其各自许可证约束，H.264 相关专利规则因地区而异。
 
 ---
 
@@ -130,10 +125,6 @@ dotnet publish .\LanCast.csproj -c Release -r win-x64 --self-contained true `
   -o .\publish
 ```
 
-After publishing, users only need `publish\LanCast.exe` and the `publish\licenses\` directory next to it. `bin/`, `obj/`, and `publish/` are ignored by `.gitignore` and do not need to be committed.
-
-The project uses only relative paths and .NET path APIs, with no dependency on directories on the author's computer. At runtime, FFmpeg is extracted to `%LOCALAPPDATA%\LanCast\ffmpeg-n8.1.4-lgpl-20261205`, a directory created automatically for the current user.
-
 ## Usage
 
 1. Start LanCast and make sure the computer and TV are on the same local network.
@@ -174,4 +165,3 @@ vendor/ffmpeg/                 Bundled compressed FFmpeg and third-party license
 - Build archive SHA-256: `9d96424dd6d50e5a6992a09c9af0a74ada29c434478d6e5b5bac6980a839b2af`.
 - FFmpeg is unmodified and communicates with LanCast via standard input/output pipes; it is not linked into the LanCast assembly. Upstream source, corresponding build recipes, and license texts are listed in [`vendor/ffmpeg/THIRD-PARTY-NOTICES.md`](vendor/ffmpeg/THIRD-PARTY-NOTICES.md).
 - Other components: OpenCvSharp / OpenCV 4.14.0.20261127 (Apache-2.0, used only for raw pixel resizing), SharpDX.Direct3D11 4.2.0 (MIT), NAudio.Wasapi / NAudio.Core 2.2.1 (MIT).
-- Keep the `licenses/` directory when redistributing LanCast builds. FFmpeg, OpenH264, and other third-party components are governed by their respective licenses; H.264 patent rules vary by region.
