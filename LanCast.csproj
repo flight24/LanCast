@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows10.0.19041.0</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>LanCast</AssemblyName>
+    <RootNamespace>LanCast</RootNamespace>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
+    <EmbeddedResource Include="vendor/ffmpeg/LICENSE-NAudio.txt" LogicalName="LanCast.Licenses.NAudio.txt" />
+    <None Update="vendor/ffmpeg/LICENSE-NAudio.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Link="licenses/LICENSE-NAudio.txt" ExcludeFromSingleFile="true" />
+    <Resource Include="app.ico" />
+    <PackageReference Include="OpenCvSharp4" Version="4.14.0.20261127" />
+    <PackageReference Include="OpenCvSharp4.runtime.win" Version="4.14.0.20261127" />
+    <PackageReference Include="SharpDX.Direct3D11" Version="4.2.0" />
+    <EmbeddedResource Include="vendor/ffmpeg/ffmpeg.exe.gz" LogicalName="LanCast.Runtime.ffmpeg.exe.gz" />
+    <EmbeddedResource Include="vendor/ffmpeg/LICENSE.txt" LogicalName="LanCast.Licenses.FFmpeg-LGPL.txt" />
+    <EmbeddedResource Include="vendor/ffmpeg/LICENSE-OpenH264.txt" LogicalName="LanCast.Licenses.OpenH264.txt" />
+    <EmbeddedResource Include="vendor/ffmpeg/COPYING.GPLv3.txt" LogicalName="LanCast.Licenses.GPLv3.txt" />
+    <EmbeddedResource Include="vendor/ffmpeg/THIRD-PARTY-NOTICES.md" LogicalName="LanCast.Licenses.ThirdPartyNotices.txt" />
+    <None Update="vendor/ffmpeg/LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Link="licenses/FFmpeg-LGPL.txt" ExcludeFromSingleFile="true" />
+    <None Update="vendor/ffmpeg/LICENSE-OpenH264.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Link="licenses/LICENSE-OpenH264.txt" ExcludeFromSingleFile="true" />
+    <None Update="vendor/ffmpeg/COPYING.GPLv3.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Link="licenses/COPYING.GPLv3.txt" ExcludeFromSingleFile="true" />
+    <None Update="vendor/ffmpeg/THIRD-PARTY-NOTICES.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Link="licenses/THIRD-PARTY-NOTICES.md" ExcludeFromSingleFile="true" />
+    <None Update="vendor/ffmpeg/LICENSE-OpenCV.txt;vendor/ffmpeg/LICENSE-OpenCvSharp.txt;vendor/ffmpeg/LICENSE-SharpDX.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Link="licenses/%(Filename)%(Extension)" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+  <!-- OpenCV is used only for raw pixels. Do not ship its optional videoio codec plugin. -->
+  <Target Name="ExcludeOpenCvVideoCodecPlugin" AfterTargets="ComputeFilesToPublish">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="$([System.String]::Copy('%(ResolvedFileToPublish.Filename)').StartsWith('opencv_videoio_ffmpeg'))" />
+    </ItemGroup>
+  </Target>
+  <Target Name="ExcludeOpenCvVideoCodecPluginFromBundle" BeforeTargets="GenerateSingleFileBundle" AfterTargets="_ComputeFilesToBundle">
+    <ItemGroup>
+      <FilesToBundle Remove="@(FilesToBundle)" Condition="$([System.String]::Copy('%(FilesToBundle.Filename)').StartsWith('opencv_videoio_ffmpeg'))" />
+    </ItemGroup>
+  </Target>
+</Project>

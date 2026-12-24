@@ -1,0 +1,313 @@
+<Window x:Class="LanCast.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="LanCast · 局域网屏幕投送" Height="760" Width="1120" MinHeight="680" MinWidth="940"
+        WindowStartupLocation="CenterScreen" ResizeMode="CanResize"
+        Icon="app.ico" Background="#10101A" Foreground="{StaticResource Ink}"
+        UseLayoutRounding="True" SnapsToDevicePixels="True" FontFamily="Segoe UI, Microsoft YaHei UI">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="36" GlassFrameThickness="-1" ResizeBorderThickness="6"
+                      UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+    <Window.Resources>
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#E9E7F4" />
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="Foreground" Value="#F4F3FF" />
+            <Setter Property="Background" Value="#1E1D2D" />
+            <Setter Property="BorderBrush" Value="#343249" />
+            <Setter Property="Padding" Value="9,8" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <ToggleButton IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                                          Focusable="False" ClickMode="Press" Background="{TemplateBinding Background}"
+                                          BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
+                                          HorizontalContentAlignment="Stretch" Padding="{TemplateBinding Padding}">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border x:Name="ButtonBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                                            <ContentPresenter />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ButtonBorder" Property="BorderBrush" Value="#B7F36B" /></Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="18" /></Grid.ColumnDefinitions>
+                                    <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"
+                                                      TextElement.Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Text="▾" Foreground="{TemplateBinding Foreground}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                </Grid>
+                            </ToggleButton>
+                            <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False">
+                                <Border Background="#1E1D2D" BorderBrush="#343249" BorderThickness="1" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
+                                    <ScrollViewer MaxHeight="260">
+                                        <ItemsPresenter />
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5" /></Trigger>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="BorderBrush" Value="#B7F36B" /></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="ComboBoxItem">
+            <Setter Property="Foreground" Value="#F4F3FF" />
+            <Setter Property="Background" Value="#1E1D2D" />
+            <Setter Property="Padding" Value="9,8" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter TextElement.Foreground="{TemplateBinding Foreground}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsHighlighted" Value="True">
+                    <Setter Property="Background" Value="#343249" />
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#25271F" />
+                    <Setter Property="Foreground" Value="#B7F36B" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+    <DockPanel Background="{Binding Background, RelativeSource={RelativeSource AncestorType=Window}}">
+        <Border DockPanel.Dock="Top" Height="42" Background="#13131F" BorderThickness="0,0,0,1"
+                BorderBrush="{StaticResource Line}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Button Content="—" Width="44" Padding="0" Background="Transparent" BorderThickness="0" Click="Minimize_Click" ToolTip="最小化" />
+                    <Button Content="□" Width="44" Padding="0" Background="Transparent" BorderThickness="0" Click="Maximize_Click" ToolTip="最大化 / 还原" />
+                    <Button Content="×" FontSize="22" Width="48" Padding="0" BorderThickness="0" Click="Close_Click" ToolTip="关闭" AutomationProperties.Name="关闭">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                <Setter Property="Background" Value="Transparent" />
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#C42B1C" />
+                                        <Setter Property="Foreground" Value="White" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                </StackPanel>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                <Image Source="app.ico" Width="25" Height="25" Margin="0,0,9,0" />
+                <TextBlock Text="LanCast" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+            </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Grid Margin="34,22,34,26">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <DockPanel Grid.Row="0" Margin="1,0,0,23">
+                <Border DockPanel.Dock="Right" VerticalAlignment="Center" CornerRadius="12"
+                        BorderBrush="{StaticResource Line}" BorderThickness="1" Background="{StaticResource Panel}"
+                        Padding="11,7" Margin="16,0,0,0">
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse x:Name="NetworkDot" Width="7" Height="7" Fill="#828094" VerticalAlignment="Center" />
+                        <TextBlock x:Name="NetworkStatus" Text="准备就绪" Foreground="{StaticResource Muted}"
+                                   FontSize="11" Margin="8,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Border>
+                <StackPanel>
+                    <TextBlock Text="把屏幕，放到大屏上。" FontSize="34" FontWeight="Bold" Foreground="{StaticResource Ink}" />
+                    <TextBlock Text="搜索局域网中的电视和 DLNA 播放器，实时分享整块电脑屏幕。" FontSize="14" Foreground="{StaticResource Muted}" Margin="2,7,0,0" />
+                </StackPanel>
+            </DockPanel>
+
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.17*" />
+                    <ColumnDefinition Width="18" />
+                    <ColumnDefinition Width="0.83*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="16" Padding="20">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <DockPanel Grid.Row="0" Margin="0,0,0,16">
+                            <StackPanel>
+                                <TextBlock Text="01  /  选择显示器" FontSize="11" Foreground="{StaticResource Muted}" />
+                                <TextBlock Text="选择要分享的画面" Style="{StaticResource SectionTitle}" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <Border DockPanel.Dock="Right" CornerRadius="8" BorderBrush="#302E41" BorderThickness="1" Padding="9,5" VerticalAlignment="Center">
+                                <TextBlock x:Name="ResolutionText" Text="— × —" FontSize="10" Foreground="#B2AFC3" />
+                            </Border>
+                        </DockPanel>
+                        <Border Grid.Row="1" Background="#11111B" CornerRadius="12" BorderBrush="#29283C" BorderThickness="1">
+                            <Grid ClipToBounds="True">
+                                <Viewbox Stretch="Uniform" Margin="48,26">
+                                    <Border Width="520" Height="300" CornerRadius="8" Background="#181827" BorderBrush="#403E55" BorderThickness="5">
+                                        <Grid>
+                                            <Rectangle Fill="#10121D" />
+                                            <Ellipse Width="200" Height="170" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-62,-62,0" Opacity="0.5">
+                                                <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#C1F77B" Offset="0" /><GradientStop Color="#37CDB7" Offset="1" /></RadialGradientBrush></Ellipse.Fill>
+                                            </Ellipse>
+                                            <Ellipse Width="180" Height="160" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="-70,0,0,-70" Opacity="0.27" Fill="#7384FF" />
+                                            <StackPanel x:Name="PreviewPlaceholder" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <Border Width="48" Height="48" CornerRadius="15" Background="#202519" HorizontalAlignment="Center">
+                                                    <TextBlock Text="▣" FontSize="23" Foreground="{StaticResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                </Border>
+                                                <TextBlock Text="{Binding ElementName=ScreenSelector, Path=SelectedItem.DeviceName}" HorizontalAlignment="Center" Foreground="White" FontSize="16" FontWeight="SemiBold" Margin="0,14,0,0" />
+                                                <TextBlock x:Name="PreviewMessage" Text="屏幕采集预览" HorizontalAlignment="Center" Foreground="#A6A4B8" FontSize="11" Margin="0,5,0,0" />
+                                                <Border Background="#1F2721" CornerRadius="10" Padding="8,4" HorizontalAlignment="Center" Margin="0,16,0,0">
+                                                    <TextBlock Text="●   正在读取此显示器" Foreground="{StaticResource Accent}" FontSize="10" />
+                                                </Border>
+                                            </StackPanel>
+                                            <Image x:Name="ScreenPreview" Stretch="UniformToFill" Visibility="Collapsed" />
+                                        </Grid>
+                                    </Border>
+                                </Viewbox>
+                                <Border HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="13" CornerRadius="8" Background="#CC171625" Padding="9,6">
+                                    <TextBlock Text="实时画面 + 系统声音 · 不采集麦克风" FontSize="10" Foreground="#CAC7D8" />
+                                </Border>
+                            </Grid>
+                        </Border>
+                        <Grid Grid.Row="2" Margin="0,15,0,0">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <TextBlock Text="采集来源" FontSize="10" Foreground="{StaticResource Muted}" />
+                                <ComboBox x:Name="ScreenSelector" DisplayMemberPath="DeviceName" Margin="0,6,9,0" SelectionChanged="ScreenSelector_SelectionChanged" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="串流画质" FontSize="10" Foreground="{StaticResource Muted}" />
+                                <ComboBox x:Name="QualitySelector" DisplayMemberPath="DisplayName" Margin="0,6,0,0"
+                                          ToolTip="停止投送后可切换画质。60 fps 需要采集、网络和接收设备支持。" />
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Column="2" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="16" Padding="19">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid Grid.Row="0">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="02  /  目标设备" FontSize="11" Foreground="{StaticResource Muted}" />
+                                <TextBlock Text="投送到" Style="{StaticResource SectionTitle}" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <Button x:Name="RefreshButton" Grid.Column="1" Content="⟳  搜索电视" Click="RefreshButton_Click" VerticalAlignment="Center" Padding="12,8" />
+                        </Grid>
+
+                        <Border Grid.Row="1" Background="#1D1C2B" BorderBrush="#2A293C" BorderThickness="1" CornerRadius="10" Padding="11,9" Margin="0,14,0,10">
+                            <DockPanel>
+                                <Ellipse Width="7" Height="7" Fill="{StaticResource Accent}" VerticalAlignment="Center" DockPanel.Dock="Left" Margin="1,0,9,0" />
+                                <TextBlock x:Name="DeviceCount" Text="扫描同一 Wi-Fi 下的播放设备" FontSize="11" Foreground="#CECCDA" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            </DockPanel>
+                        </Border>
+
+                        <ListBox x:Name="DeviceList" Grid.Row="2" Background="{StaticResource Panel}" Foreground="{StaticResource Ink}"
+                                 OverridesDefaultStyle="True" FocusVisualStyle="{x:Null}" SelectionMode="Single"
+                                 ScrollViewer.CanContentScroll="True" Margin="0,0,0,10">
+                            <ListBox.Template>
+                                <ControlTemplate TargetType="ListBox">
+                                    <ScrollViewer Focusable="False" Background="{TemplateBinding Background}"
+                                                  CanContentScroll="{TemplateBinding ScrollViewer.CanContentScroll}"
+                                                  HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                                        <ItemsPresenter SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                                    </ScrollViewer>
+                                </ControlTemplate>
+                            </ListBox.Template>
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="Margin" Value="0,0,0,8" />
+                                    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="ListBoxItem">
+                                                <Border x:Name="Card" Background="#1B1A29" BorderBrush="#2D2B40"
+                                                        BorderThickness="1" CornerRadius="10" Padding="11">
+                                                    <ContentPresenter TextElement.Foreground="{TemplateBinding Foreground}" />
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Card" Property="Background" Value="#242A39" />
+                                                    </Trigger>
+                                                    <Trigger Property="IsSelected" Value="True">
+                                                        <Setter TargetName="Card" Property="Background" Value="#192B42" />
+                                                        <Setter TargetName="Card" Property="BorderBrush" Value="{StaticResource Accent}" />
+                                                    </Trigger>
+                                                    <Trigger Property="IsKeyboardFocused" Value="True">
+                                                        <Setter TargetName="Card" Property="BorderBrush" Value="#A9D4FF" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel>
+                                        <Border Width="36" Height="36" CornerRadius="10" Background="#252438" DockPanel.Dock="Left" Margin="0,0,10,0">
+                                            <TextBlock Text="▰" FontSize="18" Foreground="#65B5FF" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="DLNA 局域网接收设备" FontSize="10" Foreground="{StaticResource Muted}" Margin="0,3,0,0" />
+                                        </StackPanel>
+                                        <TextBlock Text="›" FontSize="21" Foreground="#79778B" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="8,0,1,0" />
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <StackPanel Grid.Row="3" Margin="0,0,0,10">
+                            <TextBlock x:Name="ActionStatus" Text="选择一台电视，开始共享屏幕。" Foreground="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="1,0,0,9" />
+                            <Grid>
+                                <Button x:Name="CastButton" Content="将屏幕投送到设备    ↗" Click="CastButton_Click"
+                                        Background="{StaticResource Accent}" BorderBrush="{StaticResource Accent}"
+                                        Foreground="#091B2C" Padding="14,12" />
+                                <Button x:Name="StopButton" Content="■    停止投送" Click="StopButton_Click"
+                                        Visibility="Collapsed" Padding="14,12" />
+                            </Grid>
+                        </StackPanel>
+
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <DockPanel Grid.Row="2" Margin="2,15,0,0">
+                <TextBlock DockPanel.Dock="Left" Text="需要电视与电脑连接同一局域网，并启用 DLNA / 媒体投放。" FontSize="10" Foreground="#777589" VerticalAlignment="Center" />
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="许可信息" Padding="9,5" FontSize="10" Click="LicensesButton_Click" />
+                    <TextBlock Text="PRIVATE  ·  YOUR LOCAL NETWORK" FontSize="9" Foreground="#656375" VerticalAlignment="Center" Margin="12,0,0,0" />
+                </StackPanel>
+            </DockPanel>
+        </Grid>
+    </DockPanel>
+</Window>
